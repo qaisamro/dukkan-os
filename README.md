@@ -11,7 +11,7 @@ declarations, Node >= 18.
 
 ![dukkan-os](docs/demo.svg)
 
-[العربية](README.ar.md) · [Architecture](docs/architecture.md) · [Demo](demo/index.html)
+[العربية](README.ar.md) · [Architecture](docs/architecture.md) · [Demo](https://qaisamro.github.io/dukkan-os/demo/)
 
 ## Why
 
@@ -79,7 +79,7 @@ npm run example
 npm test
 ```
 
-Open `demo/index.html` in a browser for a self-contained RTL Arabic demo
+Open the [live demo](https://qaisamro.github.io/dukkan-os/demo/) in a browser for a self-contained RTL Arabic demo
 till with localStorage persistence — no build step, works offline.
 
 ## Design notes

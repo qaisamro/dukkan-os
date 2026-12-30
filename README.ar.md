@@ -10,7 +10,7 @@
 
 ![dukkan-os](docs/demo.svg)
 
-[English](README.md) · [المعمارية](docs/architecture.md) · [العرض التجريبي](demo/index.html)
+[English](README.md) · [المعمارية](docs/architecture.md) · [العرض التجريبي](https://qaisamro.github.io/dukkan-os/demo/)
 
 ## لماذا؟
 
@@ -70,7 +70,7 @@ npm run example
 npm test
 ```
 
-افتح `demo/index.html` في المتصفح لعرض تجريبي عربي كامل الاتجاه (RTL)
+[العرض الحي](https://qaisamro.github.io/dukkan-os/demo/) في المتصفح لعرض تجريبي عربي كامل الاتجاه (RTL)
 مع حفظ محلي — بدون بناء، ويعمل دون إنترنت.
 
 ## الترخيص
