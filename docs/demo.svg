@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-label="dukkan-os offline Arabic point of sale">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a4a"/>
+      <stop offset="1" stop-color="#0e4d64"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="480" fill="url(#bg)"/>
+  <text x="70" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="#ffffff">dukkan-os</text>
+  <text x="70" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="25" fill="#7ee0d2">Offline-first Arabic POS &amp; inventory core</text>
+  <text x="70" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#cfe6ef">نقطة بيع ومخزون للمحلات الصغيرة — يعمل دون إنترنت</text>
+
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#eaf6fb">
+    <rect x="70" y="240" width="250" height="150" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#7ee0d2" stroke-opacity="0.5"/>
+    <text x="95" y="285" font-weight="700" fill="#7ee0d2">Checkout</text>
+    <text x="95" y="318">Cash · Card · Tab</text>
+    <text x="95" y="348">نقداً · بطاقة · دفتر الديون</text>
+
+    <rect x="355" y="240" width="250" height="150" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#7ee0d2" stroke-opacity="0.5"/>
+    <text x="380" y="285" font-weight="700" fill="#7ee0d2">Inventory</text>
+    <text x="380" y="318">Barcodes · low stock</text>
+    <text x="380" y="348">باركود · تنبيه نفاد</text>
+
+    <rect x="640" y="240" width="250" height="150" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#7ee0d2" stroke-opacity="0.5"/>
+    <text x="665" y="285" font-weight="700" fill="#7ee0d2">Offline sync</text>
+    <text x="665" y="318">Event log · replay</text>
+    <text x="665" y="348">سجل أحداث · Z-report</text>
+  </g>
+  <text x="70" y="445" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#9fc6d8">Zero dependencies · integer minor-unit money (ILS/JOD/USD) · MIT</text>
+</svg>

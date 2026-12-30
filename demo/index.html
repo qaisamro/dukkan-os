@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dukkan-os — دكان الحي (عرض تجريبي)</title>
+<style>
+  :root{
+    --bg:#0b2a4a; --panel:#ffffff; --ink:#12212e; --muted:#5b7183;
+    --teal:#0e7c86; --teal-dark:#0a5c64; --accent:#f2b33d; --danger:#c0392b;
+    --line:#e3ebf0; --soft:#f2f7fa; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,var(--bg),#0e4d64);color:var(--ink);min-height:100vh}
+  header{color:#fff;padding:22px 28px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;max-width:1180px;margin:auto}
+  header h1{margin:0;font-size:30px}
+  header h1 small{color:#7ee0d2;font-size:15px;font-weight:600}
+  header p{margin:4px 0 0;color:#cfe6ef;font-size:14px}
+  .badge{background:rgba(255,255,255,.12);border:1px solid rgba(126,224,210,.5);color:#dff6f1;border-radius:999px;padding:5px 14px;font-size:13px}
+  main{max-width:1180px;margin:auto;padding:16px 20px 34px;display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border-radius:var(--radius);padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 14px;font-size:18px}
+  .search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:14px;background:var(--soft)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .product{border:1px solid var(--line);border-radius:12px;padding:13px;text-align:right;background:#fff;cursor:pointer;transition:.15s;font:inherit}
+  .product:hover{border-color:var(--teal);transform:translateY(-2px)}
+  .product:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .product .name{font-weight:700;font-size:16px}
+  .product .meta{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .product .price{color:var(--teal-dark);font-weight:800;font-size:17px;margin-top:8px}
+  .stock-low{color:var(--danger);font-weight:700}
+  .cart-line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .qty button{width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:15px}
+  .qty span{display:inline-block;min-width:30px;text-align:center;font-weight:700}
+  .empty{color:var(--muted);text-align:center;padding:22px 0}
+  .total-row{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:14px 0 4px}
+  .pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}
+  .pay button{padding:13px 6px;border:0;border-radius:11px;font:inherit;font-weight:800;cursor:pointer;color:#fff;font-size:15px}
+  .pay .cash{background:var(--teal)} .pay .card{background:#31597f} .pay .tab{background:var(--accent);color:#4a3200}
+  .pay button:disabled{opacity:.4;cursor:not-allowed}
+  select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--soft);margin-top:10px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:4px}
+  .stat{background:var(--soft);border-radius:11px;padding:12px}
+  .stat .v{font-size:20px;font-weight:800;color:var(--teal-dark)}
+  .stat .k{color:var(--muted);font-size:13px;margin-top:2px}
+  .ledger{font-size:14.5px}
+  .ledger .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .msg{min-height:22px;margin-top:12px;font-weight:700;color:var(--teal-dark)}
+  .msg.err{color:var(--danger)}
+  .ghost{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit;font-size:13px}
+  footer{color:#9fc6d8;text-align:center;font-size:13px;padding:0 20px 26px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>دكان الحي <small>dukkan-os</small></h1>
+    <p>نقطة بيع ومخزون ودفتر ديون — تعمل دون إنترنت، والبيانات محفوظة في متصفحك (بيانات تجريبية).</p>
+  </div>
+  <div style="display:flex;gap:9px;align-items:center">
+    <span class="badge" id="syncBadge">أحداث بانتظار المزامنة: 0</span>
+    <button class="ghost" id="resetBtn" type="button">تصفير التجربة</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>المنتجات</h2>
+    <input class="search" id="search" type="search" placeholder="ابحث بالاسم أو الباركود…">
+    <div class="grid" id="products"></div>
+  </section>
+
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <section class="card">
+      <h2>السلة</h2>
+      <div id="cart"></div>
+      <div class="total-row"><span>الإجمالي</span><span id="cartTotal">0.00 شيكل</span></div>
+      <select id="customer" aria-label="الزبون لدفتر الديون"></select>
+      <div class="pay">
+        <button class="cash" id="payCash" type="button">نقداً</button>
+        <button class="card" id="payCard" type="button">بطاقة</button>
+        <button class="tab" id="payTab" type="button">على الحساب</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>ملخص اليوم (Z-report)</h2>
+      <div class="stats">
+        <div class="stat"><div class="v" id="zSales">0</div><div class="k">عمليات بيع</div></div>
+        <div class="stat"><div class="v" id="zNet">0.00</div><div class="k">صافي المبيعات (شيكل)</div></div>
+        <div class="stat"><div class="v" id="zProfit">0.00</div><div class="k">الربح (شيكل)</div></div>
+        <div class="stat"><div class="v" id="zCash">0.00</div><div class="k">النقد المتوقع في الدرج</div></div>
+      </div>
+    </section>
+
+    <section class="card ledger">
+      <h2>دفتر الديون</h2>
+      <div id="ledger"></div>
+    </section>
+  </div>
+</main>
+
+<footer>dukkan-os — مكتبة مفتوحة المصدر (MIT). هذا العرض يعمل بالكامل دون اتصال.</footer>
+
+<script>
+'use strict';
+// Simplified in-page mirror of the dukkan-os event model:
+// every action appends an event; state is rebuilt by replaying the log.
+const KEY = 'dukkan-os-demo-v1';
+const fmt = (minor) => (minor / 100).toFixed(2) + ' شيكل';
+
+const SEED_PRODUCTS = [
+  { id: 'prod-1', barcode: '7290001', nameAr: 'حليب 1 لتر', priceMinor: 650, costMinor: 500, stock: 20 },
+  { id: 'prod-2', barcode: '7290002', nameAr: 'خبز', priceMinor: 400, costMinor: 300, stock: 3 },
+  { id: 'prod-3', barcode: '7290003', nameAr: 'بيض 30', priceMinor: 2200, costMinor: 1800, stock: 10 },
+  { id: 'prod-4', barcode: '7290004', nameAr: 'قهوة 250غ', priceMinor: 1890, costMinor: 1400, stock: 8 },
+  { id: 'prod-5', barcode: '7290005', nameAr: 'سكر 1 كغ', priceMinor: 550, costMinor: 420, stock: 15 },
+  { id: 'prod-6', barcode: '7290006', nameAr: 'زيت زيتون 750مل', priceMinor: 3200, costMinor: 2600, stock: 6 },
+];
+const SEED_CUSTOMERS = [
+  { id: 'cust-1', name: 'أبو سامر (تجريبي)' },
+  { id: 'cust-2', name: 'أم ليلى (تجريبية)' },
+];
+
+let events = [];
+try { events = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { events = []; }
+if (!Array.isArray(events) || events.length === 0) {
+  events = [
+    ...SEED_PRODUCTS.map((p) => ({ type: 'product.added', payload: p })),
+    ...SEED_CUSTOMERS.map((c) => ({ type: 'customer.added', payload: c })),
+  ];
+  persist();
+}
+function persist() { localStorage.setItem(KEY, JSON.stringify(events)); }
+
+let state;
+function replay() {
+  state = { products: new Map(), customers: new Map(), sales: [], tab: [] };
+  for (const e of events) {
+    const p = e.payload;
+    if (e.type === 'product.added') state.products.set(p.id, { ...p });
+    else if (e.type === 'customer.added') state.customers.set(p.id, { ...p });
+    else if (e.type === 'sale.completed') {
+      for (const l of p.lines) state.products.get(l.productId).stock -= l.quantity;
+      state.sales.push(p);
+      if (p.payment === 'tab') state.tab.push({ customerId: p.customerId, kind: 'charge', amountMinor: p.totalMinor });
+    } else if (e.type === 'tab.payment') {
+      state.tab.push({ customerId: p.customerId, kind: 'payment', amountMinor: p.amountMinor });
+    }
+  }
+}
+function append(type, payload) { events.push({ type, payload }); persist(); replay(); render(); }
+
+const cart = new Map();
+const $ = (id) => document.getElementById(id);
+const balance = (cid) => state.tab.filter((t) => t.customerId === cid)
+  .reduce((s, t) => s + (t.kind === 'charge' ? t.amountMinor : -t.amountMinor), 0);
+
+function cartLines() {
+  return [...cart.entries()].map(([productId, quantity]) => {
+    const p = state.products.get(productId);
+    return { productId, nameAr: p.nameAr, quantity, unitPriceMinor: p.priceMinor,
+             lineTotalMinor: p.priceMinor * quantity,
+             lineProfitMinor: (p.priceMinor - p.costMinor) * quantity };
+  });
+}
+
+function render() {
+  const q = $('search').value.trim();
+  $('products').innerHTML = [...state.products.values()]
+    .filter((p) => !q || p.nameAr.includes(q) || p.barcode.includes(q))
+    .map((p) => `
+      <button class="product" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''} type="button">
+        <div class="name">${p.nameAr}</div>
+        <div class="meta">باركود ${p.barcode} · <span class="${p.stock <= 5 ? 'stock-low' : ''}">المخزون ${p.stock}${p.stock <= 5 ? ' ⚠' : ''}</span></div>
+        <div class="price">${fmt(p.priceMinor)}</div>
+      </button>`).join('') || '<div class="empty">لا نتائج</div>';
+
+  const lines = cartLines();
+  $('cart').innerHTML = lines.length ? lines.map((l) => `
+    <div class="cart-line">
+      <span>${l.nameAr}</span>
+      <span class="qty">
+        <button data-dec="${l.productId}" type="button">−</button><span>${l.quantity}</span><button data-inc="${l.productId}" type="button">+</button>
+      </span>
+      <strong>${fmt(l.lineTotalMinor)}</strong>
+    </div>`).join('') : '<div class="empty">السلة فارغة — اضغط منتجاً لإضافته</div>';
+  const total = lines.reduce((s, l) => s + l.lineTotalMinor, 0);
+  $('cartTotal').textContent = fmt(total);
+  for (const id of ['payCash', 'payCard', 'payTab']) $(id).disabled = lines.length === 0;
+
+  $('customer').innerHTML = [...state.customers.values()]
+    .map((c) => `<option value="${c.id}">${c.name} — عليه ${fmt(balance(c.id))}</option>`).join('');
+
+  const byPay = { cash: 0, card: 0, tab: 0 };
+  for (const s of state.sales) byPay[s.payment] += s.totalMinor;
+  const tabCash = state.tab.filter((t) => t.kind === 'payment').reduce((s, t) => s + t.amountMinor, 0);
+  $('zSales').textContent = state.sales.length;
+  $('zNet').textContent = ((byPay.cash + byPay.card + byPay.tab) / 100).toFixed(2);
+  $('zProfit').textContent = (state.sales.reduce((s, x) => s + x.profitMinor, 0) / 100).toFixed(2);
+  $('zCash').textContent = ((byPay.cash + tabCash) / 100).toFixed(2);
+  $('syncBadge').textContent = 'أحداث بانتظار المزامنة: ' + events.length;
+
+  $('ledger').innerHTML = [...state.customers.values()].map((c) => `
+    <div class="row"><span>${c.name}</span><span><strong>${fmt(balance(c.id))}</strong>
+    ${balance(c.id) > 0 ? `<button data-paytab="${c.id}" type="button" style="margin-inline-start:8px">تسديد الكل</button>` : ''}</span></div>`).join('');
+}
+
+function say(text, isError = false) {
+  $('msg').textContent = text;
+  $('msg').className = 'msg' + (isError ? ' err' : '');
+}
+
+function checkout(payment) {
+  const lines = cartLines();
+  if (!lines.length) return;
+  for (const l of lines) {
+    if (l.quantity > state.products.get(l.productId).stock) {
+      say('المخزون لا يكفي لـ ' + l.nameAr, true); return;
+    }
+  }
+  const totalMinor = lines.reduce((s, l) => s + l.lineTotalMinor, 0);
+  const profitMinor = lines.reduce((s, l) => s + l.lineProfitMinor, 0);
+  const customerId = payment === 'tab' ? $('customer').value : null;
+  cart.clear();
+  append('sale.completed', { lines, totalMinor, profitMinor, payment, customerId });
+  say(payment === 'tab'
+    ? 'سُجّلت على الحساب في دفتر الديون: ' + fmt(totalMinor)
+    : 'تم البيع: ' + fmt(totalMinor));
+}
+
+document.addEventListener('click', (e) => {
+  const add = e.target.closest('[data-add]')?.dataset.add;
+  const inc = e.target.closest('[data-inc]')?.dataset.inc;
+  const dec = e.target.closest('[data-dec]')?.dataset.dec;
+  const paytab = e.target.closest('[data-paytab]')?.dataset.paytab;
+  if (add) { cart.set(add, (cart.get(add) || 0) + 1); render(); }
+  if (inc) { cart.set(inc, cart.get(inc) + 1); render(); }
+  if (dec) { const n = cart.get(dec) - 1; n <= 0 ? cart.delete(dec) : cart.set(dec, n); render(); }
+  if (paytab) {
+    const amountMinor = balance(paytab);
+    append('tab.payment', { customerId: paytab, amountMinor, method: 'cash' });
+    say('سُدّد من دفتر الديون: ' + fmt(amountMinor));
+  }
+});
+$('search').addEventListener('input', render);
+$('payCash').addEventListener('click', () => checkout('cash'));
+$('payCard').addEventListener('click', () => checkout('card'));
+$('payTab').addEventListener('click', () => checkout('tab'));
+$('resetBtn').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
+
+replay();
+render();
+</script>
+</body>
+</html>
